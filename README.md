@@ -15,7 +15,7 @@
 | ppt-visual-guide | `ppt-visual-guide` | 新画信息图时参考 |
 | image-material-library | `image-material-library` | 历史 PPT 配图检索 |
 
-另需：`wind-mcp-skill`（Wind 取数，可选）、飞书 `lark-*` 系列 skill（随 lark-cli 安装）。
+另需：工具箱凭证 `~/.config/dbms/token`（每人找党振铭要自己的，取数和 Wind 都靠它；本技能自带取数脚本，不需要另装 dbms-toolbox 或 wind-mcp-skill）、飞书 `lark-*` 系列 skill（随 lark-cli 安装）。
 
 ## 2. 安装
 
@@ -47,7 +47,7 @@ ln -s ~/GitHub/live-ppt-publisher/skill/live-ppt-publisher ~/.claude/skills/live
 | 飞书（读大纲、写过程记录/数据提需/数据复核） | `npm i -g @larksuite/cli`，`lark-cli auth login` 用自己的飞书账号；需能访问「每周直播大纲」文件夹和下面列的文档 |
 | 直播小助理机器人发群消息 | lark-cli 档案名 `live-poster-bot`（App ID `cli_a94b5144b1381cb3`），找范丽丽或管理员配置；没有时先只在聊天里给出话术，由本人手动发 |
 | 螺丝钉数据工具箱 https://dbms.yhlsd.com/ | 在工具箱「API Client → 管理凭证」生成自己的 Token，存 `~/.config/dbms/token`（`chmod 600`），90 天有效；用法见 `rules/数据工具箱dbms.md` |
-| Wind（可选） | `wind-mcp-skill` 里 `node scripts/cli.mjs setup-key <KEY>`；积分不足时按 `rules/复核记录与交付.md`「Wind 不可用时」用工具箱复核 |
+| Wind | 经工具箱 `/wind/call` 调用（`scripts/dbms_api.py wind ...`），用工具箱凭证、走工具箱 Wind 积分池，**不再需要个人 Wind Key**（2026-12-01 起）；工具箱 Wind 通道不可用时按 `rules/复核记录与交付.md`「Wind 不可用时」用工具箱行情复核 |
 | iCloud Keynote 在线文档 | 本人 Apple ID 登录 iCloud，上传位置 `~/Library/Mobile Documents/com~apple~Keynote/Documents/` |
 
 ## 5. 用到的飞书文档和群（规则里都写了，这里汇总）

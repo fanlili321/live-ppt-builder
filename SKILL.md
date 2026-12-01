@@ -71,8 +71,8 @@ description: 银行螺丝钉每周直播 Keynote 制作（v3，历史成品为�
 - 复制底稿为工作文件 `NNN期_主题_claude输出.key`，后面所有操作只动这份。
 
 ## Step 4 取数
-来源优先级：大纲/用户指定的来源 > 螺丝钉数据工具箱（内部口径，**指数行情也走工具箱 `/index-queries`**）> 本机 Wind MCP（只用于工具箱没有的数据，如 EDB 宏观/行业指标；它按积分计费，2026-11-12 用户要求取数和复核一律先用工具箱）。
-- **螺丝钉数据工具箱** https://dbms.yhlsd.com/ ：团队内部数据工作台，可查**指数、基金净值、星级、估值**数据，投顾组合净值只有这里有。星级、估值、组合净值优先从这里取（和小程序/历史 PPT 口径一致）。**估值数据（PE/PB/分位数/历史峰值）一律只从工具箱取**（2026-11-26 用户定），取法和清洗见 `rules/数据工具箱dbms.md`「估值数据一律从工具箱拿」。**用开放接口免登录取数**（凭证在 `~/.config/dbms/token`，90 天有效，约 2027-02 到期前提醒用户找管理员更新）：
+来源优先级：大纲/用户指定的来源 > 螺丝钉数据工具箱（内部口径，**指数行情也走工具箱 `/index-queries`**）> Wind（经工具箱 `/wind/call`，走党振铭工具箱的 Wind 积分池，用于工具箱专用接口没有的数据，如 EDB 宏观/行业指标、个股财务；**不再直接运行本机 wind-mcp-skill CLI，那会扣个人积分**，2026-12-01 起）。取数统一用**本技能自带的 `scripts/dbms_api.py`**（本技能单独安装即可取数，不依赖其他技能；正本在 dbms-toolbox 技能，内容相同）。
+- **螺丝钉数据工具箱** https://dbms.yhlsd.com/ ：团队内部数据工作台，可查**指数、基金净值、星级、估值**数据，投顾组合净值只有这里有。星级、估值、组合净值优先从这里取（和小程序/历史 PPT 口径一致）。**估值数据（PE/PB/分位数/历史峰值）默认只从工具箱估值接口取**（2026-11-26 用户定；2026-12-01 补充：只有工具箱估值接口没覆盖的特殊情况才用 Wind，如调仓成分股个股 PE/PB，并在来源注明），取法和清洗见 `rules/数据工具箱dbms.md`「估值数据一律从工具箱拿」。**用开放接口免登录取数**（凭证在 `~/.config/dbms/token`，90 天有效，约 2027-02 到期前提醒用户找管理员更新）：
   ```bash
   python3 scripts/dbms_api.py star screw 2012-01-01 2026-11-06 --out data/screw.json   # 星级：screw/hk/dividend/global/gold，自动分批取全
   python3 scripts/dbms_api.py get /portfolio-nav portfolioName=… beginDate=… endDate=… --out data/nav.json
@@ -80,7 +80,7 @@ description: 银行螺丝钉每周直播 Keynote 制作（v3，历史成品为�
   ```
   参数一律作为独立参数传（脚本用 urlencode 拼 `&`），不要手拼 query 字符串，也不要在 zsh 里把多个参数放进一个变量（zsh 不拆分，会整串塞进第一个参数）。凭证失效（401/403）时退回内置浏览器登录取数。接口细节和实测行为见 `rules/数据工具箱dbms.md`。
 - **指数行情**：`python3 scripts/dbms_api.py index-query '{"codes":["SPX.GI"],"beginDate":"…","endDate":"…","frequency":"daily","fields":["close"]}'`（周频由日频自己按周取最后一个交易日）。
-- **Wind MCP**（`wind-mcp-skill`，计费）：只在工具箱取不到时用，如 EDB 宏观/行业（`economic_data`，例：ICI 全球 ETF `J3736583/X1004149/A4596102`）。代码、口径、算法见 `rules/数据口径与常用代码.md`。
+- **Wind**（经工具箱 `/wind/call`：`python3 scripts/dbms_api.py wind <serverType> <toolName> '<参数JSON>'`）：只在工具箱专用接口取不到时用，如 EDB 宏观/行业（`economic_data`，例：ICI 全球 ETF `J3736583/X1004149/A4596102`）；工具名和参数按 `wind-mcp-skill/references/` 契约填，但**不运行它的 CLI**（扣个人积分）。代码、口径、算法见 `rules/数据口径与常用代码.md`。
 - 同一条线两个来源都能取时，先用 `compare_history.py` 看哪个和历史 PPT 吻合，用吻合的那个，并在对照表写明来源。
 - **工具箱和 Wind 都拿不到的数据 → 写进飞书「PPT数据提需」请人工导出**（格式见 `rules/PPT数据提需.md`）：先把能做的页面做完，缺数据的页保留骨架、页角标红「待补数据」（**不用替代数据先画**）；写完提需后告诉用户提了哪几条、期望交付时间。拿到人工数据后按 `examples/【第456期直播】PPT数据需求-快照2.xlsx` 的读法内联进图表。
 - 网上口径数据（如金矿开采成本 AISC）：只用一手来源（WGC 原文），记下发布日期和原句。
@@ -136,7 +136,7 @@ description: 银行螺丝钉每周直播 Keynote 制作（v3，历史成品为�
 1. `keynote_tool.py verify 底稿.key 成品.key`：条目变化与计划一致，**被引用但缺失的图片 = 无**。
 2. Keynote 打开成品，`export ... as slide images`，与底稿导出图逐页对比，确认没改到计划外的页、无空白图。
 3. Step 5.5 派生数字全部重算过，并核对页内、跨页引用的同一数字（重算结果给 `ppt-review` 作数据源）。
-4. 每张走势图做「四点」核对（开始/结束/最高/最低 + 日期），**用 Wind MCP 独立取数**（Wind 积分不足时：保留工具箱重取逐点对照，见 `rules/复核记录与交付.md`「Wind 不可用时」）（`scripts/wind_spotcheck.py`，作图用工具箱、复核换来源，见 `rules/复核记录与交付.md`「终审用独立来源复核」）并记入过程记录。
+4. 每张走势图做「四点」核对（开始/结束/最高/最低 + 日期），**用 Wind 独立取数**（`scripts/wind_spotcheck.py` 已改为经工具箱 `/wind/call` 调 Wind，不扣个人积分；工具箱 Wind 通道不可用时：保留工具箱重取逐点对照，见 `rules/复核记录与交付.md`「Wind 不可用时」）（`scripts/wind_spotcheck.py`，作图用工具箱、复核换来源，见 `rules/复核记录与交付.md`「终审用独立来源复核」）并记入过程记录。
 
 **6.2 `ppt-review` 整份成品复核**
 - 用它的 `scripts/review_deck.py styles / export-images` 导出字体字号数据和每页图，按 `ppt-review` 的清单逐页查（字号以 `rules/样式规范_485定稿实测.md` 为准；`rules/老板反馈规则.md` 第一节的条目已并入它的问题库）。逐页复核表写进过程记录本期小节的「复核记录」。
@@ -205,7 +205,7 @@ description: 银行螺丝钉每周直播 Keynote 制作（v3，历史成品为�
 - `scripts/copy_slides.py` 跨期整页复制（Keynote 界面拷贝粘贴，需辅助功能权限）
 - `scripts/replace_slides_online.py` 协作在线文档整页替换/插入（逐步签名校验；只在用户同意改在线文档时用）
 - `scripts/bull_bear_phases.py` 按 20% 规则划分牛熊市（默认合并熊市中的反弹）
-- `scripts/dbms_api.py` 数据工具箱 API v1 只读取数（默认；凭证在 `~/.config/dbms/token`，浏览器登录只作退路）
+- `scripts/dbms_api.py` 数据工具箱 API v1 只读取数（默认；凭证在 `~/.config/dbms/token`，浏览器登录只作退路）。正本在 `~/.claude/skills/dbms-toolbox/scripts/dbms_api.py`，本文件是同步副本；新增 `price`（个股 PE/PB 批量）、`wind`（Wind 任意只读工具，走工具箱积分）。`code/chart_gen.py` 的 `fetch_kline` 和 `scripts/wind_spotcheck.py` 都调用这份副本
 - `scripts/keynote_direct.py` Keynote osascript 原语（复制、开、导出、加文字/图片）
 - `code/ppt_engine.py` / `scripts/build_pptx.py` 新画原生图表/表格（python-pptx→key）
 - `rules/` 安全铁律 · 数据口径与常用代码 · 大纲与历史成品库 · 页面生成方式分类 · 复核记录与交付 · Keynote 能力边界 · 468 复核教训 · Wind/飞书/组合映射

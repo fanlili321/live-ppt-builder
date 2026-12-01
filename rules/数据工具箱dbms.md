@@ -23,7 +23,8 @@
 | 指数行情 / 基金净值 | 页面「指数查询」「基金净值」操作（后端 POST `/api/query-history/wind-query`、`/api/fund-nav/query`） | 指数代码、全收益开关、日期、频次、字段（收盘/最高/最低）、指标（累计收益、最大回撤、年化、区间收盘最大涨幅） | POST 会写查询历史，优先用 Wind 或 API v1 |
 
 ### B. 开放接口 API v1（**默认用这个**，2026-11-10 已配置凭证，完全免登录）
-- 脚本：`scripts/dbms_api.py`（`check` 测凭证；`get <路径> k=v… --out x.json` 自动翻页；`index-query` 查 Wind 行情）。只允许 GET 和 POST /index-queries。
+- **2026-12-01 起共享技能 `dbms-toolbox`**（`~/.claude/skills/dbms-toolbox`）负责零散取数（调仓估值、临时查 Wind），并存放 `dbms_api.py` 正本；本技能用自带的同内容副本，单独安装即可取数；凭证已补齐 stock:query 等全部 12 项只读权限，新增 `POST /stocks/price-indicators`（个股 PE/PB 批量，单次 ≤100 只）、`POST /wind/call`（Wind 任意只读工具，走工具箱积分池，不扣个人积分）、`GET /stocks/{code}/kline`。**Wind 一律经 `/wind/call`，不再运行本机 wind-mcp-skill CLI。**
+- 脚本：本技能自带 `scripts/dbms_api.py`（`check` 测凭证；`get <路径> k=v… --out x.json` 自动翻页；`index-query` 查指数行情；`price` 个股 PE/PB；`wind` 任意 Wind 只读工具）。只允许 GET 和三个只读 POST（/index-queries、/stocks/price-indicators、/wind/call）。
 - 凭证存放：用户本人执行 `mkdir -p ~/.config/dbms && pbpaste > ~/.config/dbms/token && chmod 600 ~/.config/dbms/token`（先复制凭证）。AI 不经手、不回显凭证。
 - 凭证在工具箱「API Client → 管理凭证」生成（需要 api_client:manage 权限，没有就找管理员），完整密钥只显示一次，**默认 90 天有效**。脚本报 401/403 = 过期或无权限，提醒用户重新生成替换。
 - 2026-11-10 管理员已发凭证（`st_` 开头，存 `~/.config/dbms/token`，约 2027-02 到期，到期前提醒用户找管理员更新）。`ak_` 开头的是 Wind 密钥，不是 v1 凭证。

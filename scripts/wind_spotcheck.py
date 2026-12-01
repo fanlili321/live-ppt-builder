@@ -1,27 +1,24 @@
-"""直播 PPT 独立复核：Wind MCP 取不复权日K（每条线一次调用），与工具箱序列逐日比对，并核四点与最大回撤。
-用法：python3 wind_spotcheck.py lines.json   （在 output/NNN_claude输出 下运行；Wind 结果缓存在 data/audit/wind_*.json）"""
-import json, os, subprocess, glob
+"""直播 PPT 独立复核：Wind 取不复权日K（每条线一次调用），与工具箱序列逐日比对，并核四点与最大回撤。
+Wind 经螺丝钉数据工具箱 /wind/call 调用（走工具箱 Wind 积分池，不扣个人积分；2026-12-01 起替代本机 wind-mcp-skill CLI）。
+用法：python3 wind_spotcheck.py lines.json   （在 output/NNN_claude输出 下运行；Wind 结果缓存在 data/audit/windtb_*.json）"""
+import json, os, glob, sys
 
-W = os.path.expanduser('~/.claude/skills/wind-mcp-skill')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # 用本技能自带的 dbms_api.py 副本
+import dbms_api  # noqa: E402
+
 A = 'data/audit'
 
-import sys
 # 配置文件：[[代码, 起, 止, 用途], ...]；工具箱序列从 data/audit/src_<代码>_*.json 读（final_audit 类脚本取数时缓存）
 LINES = json.load(open(sys.argv[1])) if len(sys.argv) > 1 else []
 
 
 def wind(code, a, b):
-    fn = f'{A}/wind_{code}_{a}_{b}.json'
+    fn = f'{A}/windtb_{code}_{a}_{b}.json'
     if not os.path.exists(fn):
-        arg = json.dumps({"windcode": code, "begin_date": a, "end_date": b, "aftype": "2"})
-        r = subprocess.run(['node', 'scripts/cli.mjs', 'call', 'index_data', 'get_index_kline', arg],
-                           cwd=W, capture_output=True, text=True, timeout=300)
-        env = json.loads(r.stdout)
-        if env.get('isError'):
-            raise SystemExit(f'Wind 出错 {code}: {r.stdout[:400]}')
-        open(fn, 'w').write(r.stdout)
-    env = json.load(open(fn))
-    d = json.loads(env['content'][0]['text'])['data']
+        res = dbms_api.wind_call('index_data', 'get_index_kline',
+                                 {"windcode": code, "begin_date": a, "end_date": b, "aftype": "2"})
+        json.dump(res, open(fn, 'w'), ensure_ascii=False)
+    d = json.load(open(fn))['data']
     cols = [c['name'] for c in d['columns']]
     i, j = cols.index('TIME'), cols.index('MATCH')
     return {row[i][:10]: float(row[j]) for row in d['rows'] if row[j] not in (None, '')}

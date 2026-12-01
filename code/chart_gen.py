@@ -28,7 +28,11 @@ TEXT_DARK    = '#333333'
 TEXT_GRAY    = '#999999'
 
 # ── Wind 数据获取 ────────────────────────────────────────
-WIND_DIR = os.path.expanduser('~/.agents/skills/wind-mcp-skill')
+# 2026-12-01 起经螺丝钉数据工具箱 /wind/call 取（走工具箱 Wind 积分池，不扣个人积分），
+# 用本技能自带的 scripts/dbms_api.py，不再调用 wind-mcp-skill 的 node CLI。
+import sys as _sys
+_sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts'))
+import dbms_api as _dbms  # noqa: E402
 
 def _to_weekly(rows: list[dict]) -> list[dict]:
     """日频→周频：每个ISO周保留最后一个交易日的收盘。"""
@@ -41,25 +45,23 @@ def _to_weekly(rows: list[dict]) -> list[dict]:
 
 
 def _fetch_raw(windcode, start, end):
-    """单段抓取（含重试）。"""
+    """单段抓取（含重试），经工具箱 /wind/call。"""
     import time
-    params = json.dumps({"windcode": windcode,
-                         "begin_date": start.replace('-',''),
-                         "end_date":   end.replace('-','')})
     for attempt in range(6):
-        r = subprocess.run(
-            ['node', 'scripts/cli.mjs', 'call', 'index_data', 'get_index_kline', params],
-            capture_output=True, text=True, cwd=WIND_DIR, timeout=90
-        )
-        stdout = r.stdout.strip()
-        if not stdout:
-            time.sleep(3)
-            continue
         try:
-            outer = json.loads(stdout)
-            inner = json.loads(outer['content'][0]['text'])
-            rows  = inner['data']['rows']
-            return [{'date': row[0][:10], 'close': float(row[2])} for row in rows]
+            res = _dbms.wind_call('index_data', 'get_index_kline', {
+                "windcode": windcode, "begin_date": start, "end_date": end})
+            d = res.get('data', res)
+            cols = [c['name'] for c in d['columns']]
+            i = next(cols.index(n) for n in ('TIME', '_DATE', 'DATE') if n in cols)
+            j = cols.index('MATCH')
+            out = []
+            for row in d['rows']:
+                ds = str(row[i])
+                ds = ds[:10] if ('-' in ds or 'T' in ds) else f'{ds[:4]}-{ds[4:6]}-{ds[6:8]}'
+                if row[j] not in (None, ''):
+                    out.append({'date': ds, 'close': float(row[j])})
+            return out
         except Exception as e:
             print(f'  [Wind重试 {attempt+1}] {e}')
             time.sleep(3)

@@ -14,7 +14,7 @@
 pip install python-pptx openpyxl pillow matplotlib
 ```
 - 字体：**Source Han Sans CN Regular**（思源黑体），需安装到系统，否则中文可能回退。
-- Wind 取数依赖 Node：`node`（运行 `wind-mcp-skill/scripts/cli.mjs`），且需配置 **Wind API Key**（见第 4 节）。没有 Key 时，指数行情数据无法自动取，可改用人工导出的 Excel 内联（见第 4 节 c）。
+- **取数（2026-12-01 更新）**：全部经螺丝钉数据工具箱开放接口，用本技能自带的 `scripts/dbms_api.py`；Wind 数据经工具箱 `/wind/call`，走工具箱 Wind 积分池。只需把自己的工具箱凭证（找党振铭要）存到 `~/.config/dbms/token`（`chmod 600`），**不需要 Node、不需要个人 Wind API Key，也不要运行 wind-mcp-skill 的 CLI**（会扣个人积分）。拿不到凭证时，指数行情改用人工导出的 Excel 内联（见第 4 节 c）。
 - Keynote 依赖 macOS Keynote 自动化；本 Skill 使用 `scripts/keynote_direct.py` 直接复制和修改 `.key`。
 
 ---
@@ -42,7 +42,7 @@ pip install python-pptx openpyxl pillow matplotlib
 │   ├─ feedback_wind_constituent_cap.md Wind 100行上限 + 代码坑 + 长区间重试
 │   ├─ wind_mcp_capability_manual.md    Wind 8大数据域工具清单 + 参数字典
 │   └─ feedback_wind_api_workflow.md    Wind 取数工作流与前置沟通习惯
-├─ wind-mcp-skill/            Wind 取数底层（Node CLI + 说明）
+├─ wind-mcp-skill/            （可选）只作 Wind 工具参数契约参考，不运行它的 CLI
 │   ├─ SKILL.md / README.md / references/ / scripts/cli.mjs
 ├─ scripts/
 │   └─ keynote_direct.py      ★Keynote 直连：复制模板、填文字、加图片、导出PDF验稿
@@ -98,7 +98,7 @@ from chart_gen import fetch_kline
 data = fetch_kline('000906.CSI', '2007-01-15', '2026-06-12', freq='W')  # W=周 D=日
 # 返回 [{'date':'YYYY-MM-DD','close':float}, ...] 升序
 ```
-- 底层调 `wind-mcp-skill/scripts/cli.mjs`，需先配置 Wind API Key：`node cli.mjs setup-key <KEY>`（详见 `wind-mcp-skill/SKILL.md`）。
+- 底层经 `scripts/dbms_api.py` 调工具箱 `/wind/call`（2026-12-01 起；凭证 `~/.config/dbms/token`），不再需要 Node 和个人 Wind Key。其他 Wind 数据：`python3 scripts/dbms_api.py wind <serverType> <toolName> '<参数JSON>'`，参数写法参考 `wind-mcp-skill/references/` 契约（只读文档，不运行它的 CLI）。
 - **长区间（十几年）会随机某年瞬时报错** → 已支持按年分段重试；建议像 `build_456.py` 的 `_kl()` 再包一层"每年多轮重试+跳过死段"。
 - **指数代码坑**：中证800=`000906.CSI`（`.SH` 会被解析成个股！）；中证全指=`000985.CSI`，全收益加 `H` 前缀（如 `H00906.CSI`/`H00985.CSI`）。
 - **Wind 有 100 行/100 计数硬上限**：全市场逐只成分股分布、家数、市值中位数取不全 → 改用 Wind 终端导出 Excel（见 c）。详见 `rules/feedback_wind_constituent_cap.md` 和 `rules/wind_mcp_capability_manual.md`（含 K线 period 必须用数字：10=日 11=周 12=月）。
