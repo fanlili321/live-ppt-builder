@@ -126,3 +126,8 @@
 - **只换数据、尺寸不变的 kit 图层**（估值表放大、柱状图等）：重渲染后直接 `zip_update` 替换包里同名 PNG（`Data/xxx-NNNNN.png` 和 `-small-` 预览图），不用删图重插、不用 GUI 移到最后面。新图像素尺寸必须与旧图一致（差几像素就在右/下补透明边，不要拉伸）；替换后 verify + 导出看。只适用于本地单文件 .key，协作在线文档不行。
 - **协作在线文档里改表格单元格底色，可能把同一张表其他行的底色冲掉**（490 期 P3：只给第 9、11 行设浅黄，线上第 1～7 行的浅黄全没了，本地试改正常）。线上改表格底色时**整张表每一格都显式设一遍**，改完导出线上页图看全表。
 - 本地副本和在线文档同源时（复制上传的），在线文档开着会导致本地副本 `open` 后取不到 document：先关在线文档（确认 `modified` 为 false），试改完再开。
+
+## 491 期补充（2026-11-30）
+- **`delete shape i` 的序号把页标题占位符算在内，`every shape` / `count of shapes` / `object text of shape i` 却不算**：按 `every shape` 查到的序号去删，会删到标题（491 期 P4、P17 各删掉一次标题）。删形状前先 `set title showing of s to false`（标题不在了两套序号才一致）→ 核对 `object text of shape i` → 删 → `set title showing to true` 并重设 `default title item` 文字；删完 dump 一遍确认标题、气泡都在。
+- 用 AppleScript `open` 打开 history_keys 里带 quarantine 的 .key 会报「操作不被允许」并弹警告窗；先 `xattr -d com.apple.quarantine`，打开一律用 `open -a "/Applications/Keynote Creator Studio.app" 文件` 再按文件名引用文档。
+- 段内换行（同一意群两句）：`set character k of object text of t to (character id 8232)`，可保留原有加粗/颜色。
