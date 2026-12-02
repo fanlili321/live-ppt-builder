@@ -1,4 +1,6 @@
-import json,pandas as pd
+import json,sys,pandas as pd
+# 模糊半径（1×像素）：第27期用 6；2026-12 起加深为 BLUR，可用第1个参数覆盖
+BLUR=float(sys.argv[1]) if len(sys.argv)>1 else 15
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 F='/System/Library/AssetsV2/com_apple_MobileAsset_Font8/86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc'
 df=pd.read_excel('../src/nav/lark-im-resources/file_v3_0017o_23a032a2-d60d-4dfa-ae1a-638e8260a2fg.xls')
@@ -29,7 +31,7 @@ dr.line([(X(i),Y(h)) for i,(d,s,h) in enumerate(rows)],fill=(187,195,202),width=
 dr.line([(X(i),Y(s)) for i,(d,s,h) in enumerate(rows)],fill=(220,153,88),width=7*K,joint='curve')
 # blur plot region
 box=(0,110*K,W,632*K)
-reg=im.crop(box).filter(ImageFilter.GaussianBlur(6*K)); im.paste(reg,box[:2])
+reg=im.crop(box).filter(ImageFilter.GaussianBlur(BLUR*K)); im.paste(reg,box[:2])
 dr=ImageDraw.Draw(im)
 # legend
 fl=ImageFont.truetype(F,30*K,index=0)
@@ -42,4 +44,4 @@ dr.text((1260*K,658*K),'2026-11-23',font=fd,fill=(83,84,84),anchor='rm')
 # border
 dr.rounded_rectangle([(K,K),(W-1-K,H-1-K)],radius=14*K,outline=(238,200,133),width=3*K)
 # outside corners transparent-ish -> paint slide bg white-ish
-im.save('p19_1123.png')
+im.save(sys.argv[2] if len(sys.argv)>2 else 'p19_1123.png')
