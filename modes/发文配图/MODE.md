@@ -6,10 +6,25 @@
 > 2026-12-04 用户定（488 期发文需求）。
 
 ## 〇、快速开始
-1. **确认三件事**（一句话回给用户，缺哪项问哪项）：哪几期、每期要哪几页（按定稿 PDF 页码）、更新到哪天（收盘）。不需要大纲。
-2. **底稿**：项目 `history_keys/NNN期_*.key`（定稿缓存）；本地没有的，从飞书公募成品库下载定稿 `.key`（`rules/大纲与历史成品库.md`），同时下 PDF 对页码。
-   - **在线文档绝不打开**（安全铁律第 15 条），只用本地定稿副本。
-   - 复制到 `output/NNN_发文配图_YYYYMMDD/work.key`，只动这份；`history_keys/` 里的原件不改。
+1. **读需求文档**（需求都在这里，不用再问期数、页码、日期）：飞书「主号文章作图需求」
+   `https://epndqwwg0a.feishu.cn/docx/doxcnKpwzyXqHssn2R0I64RTEMc`
+   ```bash
+   lark-cli docs +fetch --as user --doc "https://epndqwwg0a.feishu.cn/docx/doxcnKpwzyXqHssn2R0I64RTEMc" --doc-format markdown
+   ```
+   - 文档按日期分节，**最新的一节在最上面**；用户没指定日期就做最上面一节。每节写了：期望交付时间、更新到哪天收盘、每期的 `.key` 附件（`<source name=… token=…>`）、紧跟其后的「需要更新的，包括第X-Y、Z页，一共N张」。
+   - 页码按附件 `.key` 的幻灯片顺序（=定稿 PDF 页码）；把「4-14」展开成逐页清单，核对张数和文档写的「一共N张」一致，不一致就问用户。
+   - 开工前一句话回给用户：哪几期、各哪几页（共几张）、更新到哪天、期望交付时间。
+   - 用户直接在聊天里给期数/页码/日期的，以用户说的为准。
+2. **底稿：AI 自己下载，不用用户准备本地文件**
+   - 首选需求文档里的 `.key` 附件（用文档里那期附件，不另找）：
+     ```bash
+     lark-cli docs +media-download --as user --token <附件token> --output "output/NNN_发文配图_YYYYMMDD/src/NNN期.key"
+     ```
+   - 附件下不了或文档没放附件：从公募成品库「已直播ppt」`fldcn82dxPE6sznG1xWP2OvcLvc` 找 `第NNN期-标题/` 文件夹，`drive +download --file-token` 下 `标题.key`（列目录命令见 `rules/大纲与历史成品库.md`）。
+   - 同一期文件夹里的 `标题.pdf` 也下下来，用来对页码、做改前改后比对。
+   - 下载完核对：文件名/标题与需求文档一致、页数与 PDF 一致、`keynote_tool.py verify` 无缺图。
+   - **在线文档（iCloud Keynote 协作链接）绝不打开**（安全铁律第 15 条），只用下载下来的副本。
+   - 复制到 `output/NNN_发文配图_YYYYMMDD/work.key`，只动这份。
 3. 逐页分类（第一节）→ 查数据是否已公布（第二节）→ 换数（第三节）→ 导图交付（第四节）。
 
 ## 一、逐页分类（只列用户点名的页）
