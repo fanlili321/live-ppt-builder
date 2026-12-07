@@ -196,7 +196,7 @@ description: 银行螺丝钉每周直播 Keynote 制作（v3，历史成品为�
 - `scripts/set_series_style.py` / `scripts/recolor_series_style.py` 统一同一指数在各页的线色
 - `scripts/valuation_zoom_例490.py` 估值表截图突出某个指数（表头条贴在指数条上方）的 kit 模板
 - `scripts/set_para_align.py` 段落样式改对齐（两端对齐=3），AppleScript 改不了对齐时用
-- `scripts/align_triangles.py` 自动把每个 ▶ 对准首行文字正中间（导出→量→移→复查，偏差 ≤1px）
+- `scripts/align_triangles.py` 自动把每个 ▶ 对准首行文字正中间（导出→量→移→复查，偏差 ≤1px）；▶ 是 tri.png 图片时加 `--images`
 - `scripts/check_bubble_margins.py` 导出页图后自查气泡四边留白
 - `scripts/set_frame_strokes.py` 走势图外框/卡片框描边统一成 #FEAD00/6点（会误改 U 形曲线等粗线形状，跑完逐页比对底稿）
 - `scripts/cleanup_episode.py` 定稿后清理一期的中间文件（移到废纸篓，默认只列清单）

@@ -10,9 +10,11 @@
   python3 align_triangles.py "文档名.key" --dry-run  # 只量不改
   --offset=N   三角中心比文字中心高 N px（默认 0 = 正中间）
   --slides=5,6,9  只处理这些页（幻灯片序号，含跳过页在内的序号）
+  --images  ▶ 是图片（tri.png 等，AppleScript 不能复制形状时用图片做的三角）而不是形状（492 期 P11/P18）
 """
 import sys, os, json, subprocess, tempfile, shutil
 import numpy as np
+KIND = 'shapes'
 from PIL import Image
 from scipy import ndimage
 
@@ -71,12 +73,12 @@ def measure(path, scale):
     return out
 
 
-def shapes_of(doc, n):
+def shapes_of(doc, n, kind='shapes'):
     s = osa(f'''tell application "Keynote"
 set s to slide {n} of document "{doc}"
 set out to ""
 set k to 0
-repeat with sh in shapes of s
+repeat with sh in %s of s
  set k to k + 1
  set w to width of sh
  set h to height of sh
@@ -86,7 +88,7 @@ repeat with sh in shapes of s
  end if
 end repeat
 return out
-end tell''')
+end tell''' % kind)
     res = []
     for line in s.splitlines():
         if line.strip():
@@ -96,6 +98,8 @@ end tell''')
 
 
 def main():
+    global KIND
+    KIND = 'images' if '--images' in sys.argv else 'shapes'
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     doc = args[0]
     dry = '--dry-run' in sys.argv
@@ -130,7 +134,7 @@ def main():
             return
         moves = {}
         for n, tx, ty, tc, lc, d in bad:
-            cands = [s for s in shapes_of(doc, n) if abs(s[1] - tx) < 12 and abs(s[2] - ty) < 12]
+            cands = [s for s in shapes_of(doc, n, KIND) if abs(s[1] - tx) < 12 and abs(s[2] - ty) < 12]
             if len(cands) != 1:
                 if not cands:
                     ignore.add((n, round(tx), round(ty)))
@@ -143,7 +147,7 @@ def main():
         cmds = []
         for n, lst in moves.items():
             for k, x, y in lst:
-                cmds.append(f'set position of shape {k} of slide {n} of d to {{{x:.0f}, {y}}}')
+                cmds.append(f'set position of {KIND[:-1]} {k} of slide {n} of d to {{{x:.0f}, {y}}}')
         if not cmds:
             continue
         osa('tell application "Keynote"\nset d to document "%s"\n%s\nsave d\nend tell' % (doc, '\n'.join(cmds)))
