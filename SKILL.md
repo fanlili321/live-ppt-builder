@@ -205,6 +205,8 @@ description: 银行螺丝钉每周直播 Keynote 制作（v3，历史成品为�
 - `scripts/kit.py` 新页图形层（圆角卡片、序号圆、分隔线 → 透明 PNG）+ 原生文本框的 AppleScript 生成器（488 期 P5 信号卡片、P7/P12 序号步骤）
 - `scripts/recolor_style.py` 改某个形状样式的描边颜色（如虚线框蓝→红），先 `--dry-run` 看有哪些形状共用该样式
 - `scripts/slide_strings.py` 比对两版 .key 每页新增的中文字符串，找用户新加的批注和改动
+- `scripts/compare_cards_例493.py` 左右对比卡片页模板（kit 卡片 + 代表品种标签 + 原生文字，改 cards 配置即可；概念/对比类新页做可视化用）
+- `scripts/gui_justify.js` 界面批量把文本框改为两端对齐（页:x:y 定位，格式 ▸ 文本 ▸ 两端对齐）
 - `scripts/gui_paste_shape.js` 跨页复制形状（如 ▶ 三角），界面拷贝粘贴，需辅助功能权限
 - `scripts/copy_slides.py` 跨期整页复制（Keynote 界面拷贝粘贴，需辅助功能权限）
 - `scripts/replace_slides_online.py` 协作在线文档整页替换/插入（逐步签名校验；只在用户同意改在线文档时用）
