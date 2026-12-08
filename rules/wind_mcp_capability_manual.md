@@ -57,7 +57,7 @@
 - `get_financial_news` — 财经新闻，参数：query
 
 ### 7. 宏观经济 (economic_data)
-- `get_economic_data` — EDB指标，参数：metricIdsStr + 可选日期/频率
+- （2026-12-08 更新，旧的 `get_economic_data` 已不用）找指标代码：`search_economic_indicator`，参数 `question`；取数值：`query_economic_indicator_data`，参数 `question`（指标代码或名称）+ `beginDate/endDate`（YYYY-MM-DD），或 `observation`（整数，二选一）。经工具箱 `/wind/call` 调用。
 - 支持自然语言：中国CPI同比、美国失业率、中国社融规模、美联储利率等
 
 ### 8. 通用取数 (analytics_data)
