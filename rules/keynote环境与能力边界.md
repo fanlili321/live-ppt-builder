@@ -131,3 +131,21 @@
 - **`delete shape i` 的序号把页标题占位符算在内，`every shape` / `count of shapes` / `object text of shape i` 却不算**：按 `every shape` 查到的序号去删，会删到标题（491 期 P4、P17 各删掉一次标题）。删形状前先 `set title showing of s to false`（标题不在了两套序号才一致）→ 核对 `object text of shape i` → 删 → `set title showing to true` 并重设 `default title item` 文字；删完 dump 一遍确认标题、气泡都在。
 - 用 AppleScript `open` 打开 history_keys 里带 quarantine 的 .key 会报「操作不被允许」并弹警告窗；先 `xattr -d com.apple.quarantine`，打开一律用 `open -a "/Applications/Keynote Creator Studio.app" 文件` 再按文件名引用文档。
 - 段内换行（同一意群两句）：`set character k of object text of t to (character id 8232)`，可保留原有加粗/颜色。
+
+## 494 期补充：AppleScript 删除对象会删错（2026-12-14）
+- 页上有标题占位符时，`delete shape i` / `delete iWork item i` 会删到别的对象（494 P11 删图例色块时，标题和走势图外框一起被删）。**删形状一律用界面**：computer-use 点选对象 → `app_menu ["编辑","删除"]`，删完 AppleScript 列一遍形状核对。删文本框可用「按文字内容找到 → 一次只删一个 → 立刻列表核对」。
+- `close ... saving no` **不能回退**：Keynote 会自动存盘。出错时从改动前的副本（tmp/）整份拷回。
+- 新建文本框用 `tell s to make new text item with properties {object text:"…"}`；写成 `make new text item at end of text items of s` 会报 -10000。
+- 柱状图柱子变窄：选中图表 → 格式「图表」→「图表间距」→「列间距」（如 35% → 100%）；用 `app_type element_index` 写入该文本框再回车。
+
+## 小程序截图（电脑版微信，2026-12-14 用户确认可用）
+- 前提：电脑版微信已登录，「今天几星」小程序窗口开着（用户放在最近使用里）；computer-use 授权「微信」。掉登录（「为了你的账号安全，请重新登录」）只能用户扫码，停下来请用户处理。
+- 小程序窗口属于微信的独立进程，后台 app_click 点不进去，要 `request_full_control`；点之前先查 ChatGPT（Codex）有没有在跑电脑操作任务，它的透明窗口会挡住点击（报「would land on ChatGPT」），请用户彻底退出（⌘Q）。只点小程序，不碰聊天窗口。
+- 导航：牛熊信号板 → 标签栏右侧「>」翻页 → 点「杠杆」等；到位后立刻 `release_full_control`。
+- 截图不用点：`app_list_windows com.tencent.xinWeChat` 拿「今天几星」窗口 id，`screencapture -x -o -l <窗口id> 原图.png`（Retina 下约 828×1560，够 PPT 用），只截小程序窗口，不会截到聊天。
+- 之后按 Step 5 第 5 条：对照旧图裁成同样宽高比、照旧图加红框 #FA5151/打码，存 `shots/`，原位替换。494 期测试图：`shots/p13_leverage_test_wechat.png`（裁剪 (20,138,797,998)，比例 0.903 对旧图 0.904）。
+
+### 494 期补充：整页替换后封面标题被改成「n」（2026-12-15）
+- `replace_slides_online.py` 替换 P6–P9 时，在线文档封面两个标题框（同一对象，AppleScript 列成 text item 1、2）文字被改成「n」，推测是脚本激活 Keynote、界面粘贴时有按键落进了封面标题框。在线文档自动保存，`close saving no` 救不回。
+- 替换前先导出 `sigall`（每页文字/对象数）和页图；**替换后整份再比一次（不只看被替换的页）**，有变化按快照原文 `set object text` 恢复（同时恢复颜色），再导出页图逐页像素比对。
+- 只换了图表/表格数据的页，签名文字和旧页相同，脚本会报「新旧页无法区分」：先在源副本「数据来源：Wind」后加一个空格，替换后在线文档和源副本都改回。
