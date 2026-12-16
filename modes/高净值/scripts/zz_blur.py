@@ -1,12 +1,14 @@
 """运营周报「指数增强xx期」截图 → 高净值页用的模糊图（第27期第22页做法）。
-用法：python3 zz_blur.py 截图.jpg 输出.png
+用法：python3 zz_blur.py 截图.jpg 输出.png [模糊半径，默认BLUR]
 裁掉底部「成立以来跑赢业绩基准」淡紫色条，整图高斯模糊（图例含产品名，一起糊），
 首尾日期按像素贴回清晰，外框 #FEAD00（PNG 1800×1120，页面放 868×540 时约 6 点）。"""
 import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
+BLUR = 22  # 第27期用 9；2026-12 起加深（私募运营转化群定），只看得出大致方向
 src, out = sys.argv[1], sys.argv[2]
+r = float(sys.argv[3]) if len(sys.argv) > 3 else BLUR
 im = Image.open(src).convert('RGB'); a = np.array(im).astype(int)
 lav = ((abs(a[..., 0]-228) < 14) & (abs(a[..., 2]-246) < 12) & (a[..., 2]-a[..., 1] > 8)).sum(1)
 top = next(y for y in range(len(lav)) if lav[y] > im.width*0.5)
@@ -25,7 +27,7 @@ k = min((W-60)/c.width, (H-60)/c.height)
 cs = c.resize((round(c.width*k), round(c.height*k)), Image.LANCZOS)
 ox, oy = (W-cs.width)//2, (H-cs.height)//2
 sharp = Image.new('RGB', (W, H), bg); sharp.paste(cs, (ox, oy))
-cv = sharp.filter(ImageFilter.GaussianBlur(9))
+cv = sharp.filter(ImageFilter.GaussianBlur(r))
 for x0, x1 in cl:
     box = (int(ox+(x0-6)*k), int(oy+(y0-5)*k), int(ox+(x1+6)*k), int(oy+(y1+5)*k))
     cv.paste(sharp.crop(box), box[:2])
