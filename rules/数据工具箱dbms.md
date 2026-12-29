@@ -16,7 +16,7 @@
 | 分市场星级 | `GET /api/screw-star/markets/{hk\|dividend\|…}` | `begin`,`end` | starRating, indexCode / totalReturnIndexCode（港股 HSI.HI/HSIRH.HI，红利 000922.CSI/H00922.CSI）, 估值指标 |
 | 全球 / 黄金星级 | `GET /api/screw-star/special/{global\|gold}` | `begin`,`end` | 黄金：londonGold, shanghaiGold, **miningCost**, starRating, ruleVersion |
 | 黄金开采成本 | `GET /api/screw-star/special/gold/mining-costs` | 无 | items（按生效日的成本序列）、current、rates（WGC 最新季度成本、同比、月增速） |
-| 投顾组合净值 | `GET /api/portfolio-nav` | `portfolioName`,`beginDate`,`endDate`,`page`,`pageSize` | **必须取全部分页** |
+| 投顾组合净值 | `GET /api/portfolio-nav` | `portfolioName`,`beginDate`,`endDate`,`limit` | 默认只回最近100条、单次最多1000条，翻页参数无效；用 `get_all()` 自动取全，并拿 `total` 核对条数 |
 | 组合名称列表 | `GET /api/portfolio-nav/names` | 无 | 全称列表（全市场默认 C1，见 `reference_combo_name_map.md`） |
 | 两融余额 | `GET /api/margin-balance/series` | 无 | tradeDate, balance… |
 | 指数盈利增速 | `GET /api/research-data/index-earnings-growth/indices`、`…/periods` | 无 | 指数列表、报告期 |
@@ -32,7 +32,7 @@
   - 返回统一 `{"data": {"items": [...], "total", "truncated"}, "meta": {requestId, rowCount, nextCursor}}`；基金净值是 `data.records`。
   - **星级 `/star-ratings/{screw|hk|dividend|global}`**：参数 `begin`、`end`（YYYY-MM-DD）、`limit`（默认 100，单次最多 1000），按日期倒序，超出时 `truncated=true`。→ 一律用 `dbms_api.py star <kind> 起 止`（自动分批取全）。
     - 2026-11-10 教训：曾以为「begin+end 同传会 500」，实为测试时 zsh 不拆分变量，多个参数被当成一个字符串塞进了 begin；管理员查日志确认后已加 422 参数校验。**参数一律分开传，不要手拼 query 字符串。**`gold` 一次返回全部周度记录，日期字段是 `reportDate`（另有 `marketCutoffDate` 行情截止日，用它对齐行情）。
-  - `/portfolio-nav`、`/valuations/dingda`、`/funds/{code}/nav`：`beginDate`/`endDate` 有效。
+  - `/portfolio-nav`、`/valuations/dingda`、`/funds/{code}/nav`：`beginDate`/`endDate` 有效。前两个默认只回最近100条、单次最多1000条，且 `/portfolio-nav` 没取全时 `truncated` 仍为 false（2026-12-25 实测）→ 一律用 `dbms_api.py` 的 `get`/`get_all()`，会自动取全，取不全报错。
 - **取数和复核一律先用工具箱（2026-11-12 用户要求）**：指数行情走 `/index-queries`，星级、估值、投顾组合净值、开采成本走对应接口；本机 Wind MCP 按积分计费，只在工具箱没有的数据（EDB 宏观/行业等）时用。
 - 基址 `https://dbms.yhlsd.com/api/v1`，请求头 `Authorization: Bearer $API_TOKEN`。权限范围：fund_nav:query、star:read、dingda_valuation:read、screw_valuation:read、research_data:read、portfolio_nav:read、index:query。
 - 接口：`GET /funds/{code}/nav`（单位净值与复权净值）、`GET /star-ratings/{type}`（screw/hk/dividend/global/gold）、`GET /valuations/dingda`（钉大估值历史，例 `?indexCode=000688&beginDate=…&endDate=…&limit=100`）、`GET /valuations/daily`（每日估值历史）、`GET /portfolio-nav`、`POST /index-queries`（Wind 指数行情）。

@@ -21,7 +21,7 @@ freq 已支持：fetch_kline(code,start,end,freq='D'/'W')，周频=日频按ISO�
 
 **数据需求xlsx = 权威数据源（重要）**：用户会发当期「PPT数据需求」xlsx（如 `【第449期直播】数据需求…xlsx`），里面有**所有页的真实数据**——含外汇/利率、组合净值、各指数的确切代码和区间、6轮牛熊权威表。优先用 openpyxl 读它做内联 data（每个 sheet 对应一页，参考 build_449.py 的 series() 读法），不必都走 Wind。Wind 取不到/不确定的代码先从这个表里找。截图类(星级走势、信号板、估值表、止盈图)表里一般没有，用占位页等用户给图。
 
-**https://dbms.yhlsd.com/ = 投顾组合净值数据源**（2026-08起替换旧的「螺丝钉数据工具箱」aiforce入口 `https://epndqwwg0a.aiforce.cloud/app/app_4kbcxg8fsedtu`，那个已停用）。**投顾组合净值是这里独有的内部数据**（指数增强C、全市场指数C+业绩基准、主动优选C 等19个组合，列：交易日期/组合名称/组合单位净值/基准单位净值）。取法：**真实登录浏览器访问**（飞书/豆包扫码登录，不是 `lark-cli apps` 命令——那个身份没有协作者权限）→登录后直连 REST API（如 `/api/portfolio-nav?portfolioName=...&beginDate=...&endDate=...&page=1&pageSize=2000`）→用 **Claude for Chrome 扩展**驱动浏览器，在页面 JS 里 `fetch(url, {credentials:'include'})` 复用已登录会话直接取数据，比等"历史导出"异步任务更快；取回JSON直接解析，不必再等导出Excel。指数/星级仍走Wind（`code/chart_gen.py`）。
+**https://dbms.yhlsd.com/ = 投顾组合净值数据源**（2026-08起替换旧的「螺丝钉数据工具箱」aiforce入口 `https://epndqwwg0a.aiforce.cloud/app/app_4kbcxg8fsedtu`，那个已停用）。**投顾组合净值是这里独有的内部数据**（指数增强C、全市场指数C+业绩基准、主动优选C 等19个组合，列：交易日期/组合名称/组合单位净值/基准单位净值）。取法：用本技能自带脚本直接取，不用登录浏览器：`python3 scripts/dbms_api.py get /portfolio-nav portfolioName=组合全称 beginDate=YYYY-MM-DD endDate=YYYY-MM-DD`（Python 里用 `get_all("/portfolio-nav", {...})`）。接口默认只回最近100条、单次最多1000条，`page`/`pageSize` 无效；脚本会自动取全，取不全会报错。指数、星级也走数据工具箱，用同一个脚本取（`index-query` 取指数行情，`star` 取星级），见 [[数据工具箱dbms]]。
 （用户浏览器是 tabbit，Chromium内核，已装 Claude for Chrome 扩展并能连上。）
 
 **固定数据源（用户提供）**：
