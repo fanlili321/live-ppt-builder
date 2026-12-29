@@ -25,7 +25,7 @@ metadata:
 例：用户说"画主动优选组合的走势图" → 自动取「螺丝钉金钉宝主动优选C」再导出/作图。
 ⚠️注意区分：全市场默认是 **C1**，下拉里还有"全市场指数C"(不带1)是另一个组合，别选错。（456期P13之前误用了不带1的C，需向用户确认改成C1）
 
-## 2. 必须按时间区间取全部分页，不能只看第一页
-REST API 返回是**分页**的（`page`/`pageSize` 参数）。**严禁只取第一页**。要：设好规定的起止日期区间（`beginDate`/`endDate`）→ `pageSize` 设够大（如2000）一次性覆盖区间内全部行，或翻完所有页拿到区间内全部交易日数据，不得只取第一页就当全量用。
+## 2. 必须取全规定区间的数据，不能只拿最近100条
+设好规定的起止日期（`beginDate`/`endDate`），用本技能自带脚本直接取，不用登录浏览器：`python3 scripts/dbms_api.py get /portfolio-nav portfolioName=组合全称 beginDate=YYYY-MM-DD endDate=YYYY-MM-DD`（Python 里用 `get_all("/portfolio-nav", {...})`）。接口默认只回最近100条、单次最多1000条，`page`/`pageSize` 无效；脚本会自动取全，取不全会报错。取完核对首尾日期和条数（与返回的 `total` 一致）再作图。
 
-取法/读法详见 [[feedback_ppt453_chart_rules]]（dbms.yhlsd.com 段）：真实登录浏览器（飞书/豆包扫码）进 https://dbms.yhlsd.com/ → 选组合/设日期 → 浏览器 JS `fetch('/api/portfolio-nav?portfolioName=...&beginDate=...&endDate=...&page=1&pageSize=2000', {credentials:'include'})` 复用已登录会话直接取数据，比等"历史导出"异步任务更快。
+接口说明见 [[数据工具箱dbms]]。
