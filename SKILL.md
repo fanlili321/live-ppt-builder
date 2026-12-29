@@ -226,6 +226,8 @@ description: 银行螺丝钉每周直播 Keynote 制作（v3，历史成品为�
 - `scripts/recolor_style.py` 改某个形状样式的描边颜色（如虚线框蓝→红），先 `--dry-run` 看有哪些形状共用该样式
 - `scripts/slide_strings.py` 比对两版 .key 每页新增的中文字符串，找用户新加的批注和改动
 - `scripts/compare_cards_例493.py` 左右对比卡片页模板（kit 卡片 + 代表品种标签 + 原生文字，改 cards 配置即可；概念/对比类新页做可视化用）
+- `scripts/merged_table_例497.applescript` 名单表模板：复制同类表格页，填值、上色、合并类别单元格（497 期第13页）
+- `scripts/global_star_png.py` 用工具箱全球星级数据按原图样式重画「螺丝钉全球指数星级」图（没有最新截图时用；底图在 `assets/`）
 - `scripts/gui_justify.js` 界面批量把文本框改为两端对齐（页:x:y 定位，格式 ▸ 文本 ▸ 两端对齐）
 - `scripts/gui_paste_shape.js` 跨页复制形状（如 ▶ 三角），界面拷贝粘贴，需辅助功能权限
 - `scripts/copy_slides.py` 跨期整页复制（Keynote 界面拷贝粘贴，需辅助功能权限）
