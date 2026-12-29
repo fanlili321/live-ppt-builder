@@ -25,10 +25,10 @@ freq 已支持：fetch_kline(code,start,end,freq='D'/'W')，周频=日频按ISO�
 （用户浏览器是 tabbit，Chromium内核，已装 Claude for Chrome 扩展并能连上。）
 
 **固定数据源（用户提供）**：
-- **螺丝钉星级**：从飞书多维表格**只读**查询（绝不可改动）：app_token=`A1spbzQG4aga4PsLUsBcji5NnFc`，table=`tblQwyfIUrm5rVlu`（lark-cli `/open-apis/bitable/v1/apps/{app}/tables/{tbl}/records`）。**读记录需 `base:record:retrieve` 权限——截至2026-06-12 lark-cli 应用(cli_a975935114389cc7)未在开放平台开通该scope**，需在 open.feishu.cn 后台添加并发布后、用户重走设备流授权，才能自动查星级。
+- **螺丝钉星级**：用本技能自带脚本从数据工具箱取：`python3 scripts/dbms_api.py star screw YYYY-MM-DD YYYY-MM-DD`（A股 `screw`、港股 `hk`、红利 `dividend`、全球 `global`），见 [[数据工具箱dbms]]。不再查飞书多维表格。
 - **中证白酒全收益 = H20539**（.CSI）。注意：当前 wind-mcp-skill 的 index_data 查得到该代码但**返回0行**（数据未覆盖），白酒全收益数据需用户导出或换数据源。
 
-**解析稿要提前判断数据获取方式**：每页标 ✅自动(Wind可取：A股/港股/美股指数·个股行情K线、财务、基金、债券、宏观/行业指标——A股指数现成支持，其它Wind有但需现写取数) 或 ⚠️人工导出(Wind取不到：**外汇/汇率**、期货盘口、加密货币、公司内部/非Wind数据)。把所有⚠️页汇总成"需人工导出的数据清单"，用户确认解析稿后就并行去导，我同时做其它页，提效。手动数据导出后**内联进 spec 的 `data`:[{date,close},...] 字段**（省略start/end，不走Wind）即可出图。
+**解析稿要提前判断数据获取方式**：每页标 ✅自动(经数据工具箱可取，Wind 数据也从工具箱走，不直接运行 wind-mcp-skill：A股/港股/美股指数·个股行情K线、财务、基金、债券、宏观/行业指标——A股指数现成支持，其它用脚本的 `wind` 命令现取) 或 ⚠️人工导出(Wind取不到：**外汇/汇率**、期货盘口、加密货币、公司内部/非Wind数据)。把所有⚠️页汇总成"需人工导出的数据清单"，用户确认解析稿后就并行去导，我同时做其它页，提效。手动数据导出后**内联进 spec 的 `data`:[{date,close},...] 字段**（省略start/end，不走Wind）即可出图。
 
 ## 字号 / 颜色 / 字体
 - 封面标题：自适应 40–60pt、橙色 #E97C2D、左对齐；按标点断行避免孤字；**末行压母版横线≈7.8cm**。
